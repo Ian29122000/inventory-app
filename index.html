@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Inventory App</title>
+
+<style>
+:root{
+  --bg:#0f172a;
+  --card:#1e293b;
+  --card2:#334155;
+  --text:#f8fafc;
+  --green:#22c55e;
+  --red:#ef4444;
+  --blue:#3b82f6;
+  --purple:#8b5cf6;
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  padding:15px;
+}
+
+h1{
+  text-align:center;
+  margin-bottom:15px;
+}
+
+.card{
+  background:var(--card);
+  padding:15px;
+  border-radius:16px;
+  margin-bottom:15px;
+}
+
+input,
+select{
+  width:100%;
+  padding:14px;
+  margin:6px 0;
+  border:none;
+  border-radius:12px;
+  background:var(--card2);
+  color:white;
+  font-size:16px;
+}
+
+button{
+  border:none;
+  border-radius:12px;
+  padding:14px;
+  font-size:16px;
+  color:white;
+  cursor:pointer;
+}
+
+.addBtn{
+  width:100%;
+  background:var(--green);
+  margin-top:8px;
+}
+
+.search{
+  width:100%;
+  margin-bottom:15px;
+}
+
+.product{
+  background:var(--card);
+  border-radius:16px;
+  padding:15px;
+  margin-bottom:12px;
+}
+
+.productName{
+  font-size:20px;
+  font-weight:bold;
+}
+
+.category{
+  opacity:.8;
+  margin-top:4px;
+}
+
+.stock{
+  font-size:18px;
+  margin-top:8px;
+}
+
+.actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:12px;
+}
+
+.plus{
+  background:var(--green);
+}
+
+.minus{
+  background:var(--red);
+}
+
+.edit{
+  background:var(--blue);
+}
+
+.unit{
+  background:var(--purple);
+}
+
+.delete{
+  width:100%;
+  margin-top:8px;
+  background:#111827;
+}
+
+.empty{
+  text-align:center;
+  opacity:.7;
+  padding:20px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>📦 Inventory</h1>
+
+<div class="card">
+
+<input
+id="name"
+placeholder="Product Name">
+
+<input
+id="stock"
+type="number"
+placeholder="Starting Stock">
+
+<select id="unit">
+  <option value="pcs">Pieces (pcs)</option>
+  <option value="int">Int Unit</option>
+  <option value="kg">Kilograms (kg)</option>
+  <option value="g">Grams (g)</option>
+  <option value="L">Liters (L)</option>
+  <option value="ml">Milliliters (ml)</option>
+  <option value="m">Meters (m)</option>
+  <option value="cm">Centimeters (cm)</option>
+  <option value="box">Box</option>
+  <option value="pack">Pack</option>
+</select>
+
+<select id="category">
+  <option>General</option>
+  <option>Electrical</option>
+  <option>Hardware</option>
+  <option>Plumbing</option>
+  <option>Tools</option>
+  <option>Food</option>
+  <option>Office</option>
+</select>
+
+<button
+class="addBtn"
+onclick="addProduct()">
+Add Product </button>
+
+</div>
+
+<input
+class="search"
+id="search"
+placeholder="Search products..."
+onkeyup="displayProducts()">
+
+<div id="productList"></div>
+
+<script>
+
+let products =
+JSON.parse(
+localStorage.getItem("products")
+) || [];
+
+function saveProducts(){
+
+  localStorage.setItem(
+    "products",
+    JSON.stringify(products)
+  );
+}
+
+function addProduct(){
+
+  const name =
+  document.getElementById("name")
+  .value.trim();
+
+  const stock =
+  Number(
+  document.getElementById("stock")
+  .value);
+
+  const unit =
+  document.getElementById("unit")
+  .value;
+
+  const category =
+  document.getElementById("category")
+  .value;
+
+  if(!name){
+
+    alert(
+      "Enter product name"
+    );
+
+    return;
+  }
+
+  products.push({
+
+    id:Date.now(),
+
+    name:name,
+
+    stock:stock || 0,
+
+    unit:unit,
+
+    category:category
+  });
+
+  saveProducts();
+
+  document.getElementById("name")
+  .value="";
+
+  document.getElementById("stock")
+  .value="";
+
+  displayProducts();
+}
+
+function addStock(index){
+
+  let amount =
+  Number(
+  prompt("Add stock")
+  );
+
+  if(amount > 0){
+
+    products[index].stock += amount;
+
+    saveProducts();
+
+    displayProducts();
+  }
+}
+
+function removeStock(index){
+
+  let amount =
+  Number(
+  prompt("Remove stock")
+  );
+
+  if(
+    amount > 0 &&
+    amount <= products[index].stock
+  ){
+
+    products[index].stock -= amount;
+
+    saveProducts();
+
+    displayProducts();
+  }
+}
+
+function editStock(index){
+
+  let amount =
+  Number(
+  prompt(
+    "New stock amount",
+    products[index].stock
+  ));
+
+  if(
+    !isNaN(amount) &&
+    amount >= 0
+  ){
+
+    products[index].stock =
+    amount;
+
+    saveProducts();
+
+    displayProducts();
+  }
+}
+
+function changeUnit(index){
+
+  let unit =
+  prompt(
+    "Enter new unit",
+    products[index].unit
+  );
+
+  if(unit){
+
+    products[index].unit =
+    unit;
+
+    saveProducts();
+
+    displayProducts();
+  }
+}
+
+function deleteProduct(index){
+
+  if(
+    confirm(
+      "Delete product?"
+    )
+  ){
+
+    products.splice(index,1);
+
+    saveProducts();
+
+    displayProducts();
+  }
+}
+
+function displayProducts(){
+
+  const search =
+  document.getElementById("search")
+  .value.toLowerCase();
+
+  const list =
+  document.getElementById("productList");
+
+  list.innerHTML="";
+
+  const filtered =
+  products.filter(product =>
+  product.name
+  .toLowerCase()
+  .includes(search));
+
+  if(filtered.length === 0){
+
+    list.innerHTML =
+    '<div class="empty">No products found</div>';
+
+    return;
+  }
+
+  filtered.forEach(product => {
+
+    const realIndex =
+    products.findIndex(
+      p => p.id === product.id
+    );
+
+    list.innerHTML += `
+
+    <div class="product">
+
+      <div class="productName">
+      ${product.name}
+      </div>
+
+      <div class="category">
+      ${product.category}
+      </div>
+
+      <div class="stock">
+      ${product.stock}
+      ${product.unit}
+      </div>
+
+      <div class="actions">
+
+        <button
+        class="plus"
+        onclick="addStock(${realIndex})">
+        + Add
+        </button>
+
+        <button
+        class="minus"
+        onclick="removeStock(${realIndex})">
+        - Remove
+        </button>
+
+        <button
+        class="edit"
+        onclick="editStock(${realIndex})">
+        Edit Stock
+        </button>
+
+        <button
+        class="unit"
+        onclick="changeUnit(${realIndex})">
+        Change Unit
+        </button>
+
+      </div>
+
+      <button
+      class="delete"
+      onclick="deleteProduct(${realIndex})">
+      Delete
+      </button>
+
+    </div>
+
+    `;
+  });
+}
+
+displayProducts();
+
+</script>
+
+</body>
+</html>
